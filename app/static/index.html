@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Encore — Your concert magazine</title>
+  <style>
+    :root {
+      --bg: #07110c;
+      --panel: rgba(18, 24, 21, 0.88);
+      --panel-strong: rgba(11, 16, 14, 0.96);
+      --ink: #eef6f1;
+      --muted: #98a89f;
+      --accent: #1ed760;
+      --accent-dark: #169c45;
+      --line: rgba(255, 255, 255, 0.08);
+      --success: #1ed760;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(30, 215, 96, 0.18), transparent 22%),
+        radial-gradient(circle at top right, rgba(30, 215, 96, 0.08), transparent 24%),
+        linear-gradient(180deg, #0a1510 0%, #050907 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 24px auto 40px;
+    }
+
+    .hero {
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(17, 24, 20, 0.98), rgba(9, 13, 11, 0.92));
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -8% -34% auto;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 215, 96, 0.35), transparent 66%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #7ce6a0;
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 7vw, 72px);
+      line-height: 0.95;
+      max-width: 10ch;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 60ch;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button, .button-link {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease, background 140ms ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:hover, .button-link:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      color: #031108;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    }
+
+    .secondary {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .panel p {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+    }
+
+    .pill strong {
+      color: var(--success);
+    }
+
+    form {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 12px 14px;
+      font: inherit;
+      color: inherit;
+    }
+
+    /* Native menus can use a light popup even in dark mode; keep their labels readable. */
+    select option {
+      background: #ffffff;
+      color: #211a24;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .checkbox {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .checkbox input {
+      width: auto;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .edit-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .edit-grid select,
+    .edit-grid input {
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .small-button {
+      padding: 9px 14px;
+      font-size: 13px;
+      border-radius: 999px;
+    }
+
+    .danger {
+      color: #ffd8d8;
+      background: rgba(255, 77, 77, 0.14);
+      border: 1px solid rgba(255, 77, 77, 0.22);
+    }
+
+    .field-group {
+      position: relative;
+    }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel-strong);
+      box-shadow: var(--shadow);
+      display: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .suggestion-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 12px;
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 0;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: 0;
+    }
+
+    .suggestion-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: none;
+    }
+
+    .suggestion-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      background-size: cover;
+      background-position: center;
+      display: block;
+    }
+
+    .suggestion-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .suggestion-subtitle {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .link-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .small-link {
+      color: #7ce6a0;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .event-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .event-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .badge-strong {
+      color: #baf5cc;
+      border-color: rgba(30, 215, 96, 0.22);
+      background: rgba(30, 215, 96, 0.1);
+    }
+
+    .badge-favorite {
+      color: #ffe7a8;
+      border-color: rgba(255, 204, 87, 0.25);
+      background: rgba(255, 204, 87, 0.12);
+    }
+
+    .event-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .event-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .event-row strong {
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .debug-panel {
+      margin-top: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      display: none;
+    }
+
+    .debug-panel h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .debug-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .debug-stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .debug-stat strong {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .debug-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .debug-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 13px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-word;
+    }
+
+    .history-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 6px;
+    }
+
+    .history-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .flash {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(30, 215, 96, 0.12);
+      color: var(--success);
+      display: none;
+    }
+
+    .tool-result {
+      margin-top: 12px;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+      padding: 12px 0;
+    }
+
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Editorial redesign */
+    :root { --bg: #100d12; --panel: rgba(29, 24, 31, .82); --panel-strong: #211a24; --ink: #fff8f1; --muted: #b9aeb9; --accent: #d4f56a; --accent-dark: #9cc52c; --line: rgba(255, 248, 241, .12); --purple: #b69cff; --coral: #ff9a7a; --shadow: 0 28px 80px rgba(0,0,0,.35); }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at 8% 0%, rgba(182,156,255,.15), transparent 28%), radial-gradient(circle at 92% 8%, rgba(255,154,122,.12), transparent 25%), linear-gradient(180deg, #17121b 0%, #0e0b10 100%); }
+    .shell { width: min(1280px, calc(100vw - 44px)); margin: 18px auto 64px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:24px; padding: 8px 0 28px; }
+    .brand { display:flex; align-items:baseline; gap:8px; font-family: Georgia, serif; font-size:28px; letter-spacing:-.04em; }.brand-mark{color:var(--accent);font-size:23px}.brand small{font: 10px/1 system-ui; text-transform:uppercase; letter-spacing:.14em;color:var(--muted);margin-left:4px}.nav-tabs{display:flex;gap:8px}.nav-tab{background:transparent;color:var(--muted);padding:9px 12px;font-size:13px}.nav-tab.active,.nav-tab:hover{color:var(--ink);background:rgba(255,255,255,.07);transform:none}.top-actions{display:flex;align-items:center;gap:8px}.icon-button{padding:9px 12px!important}
+    .magazine-hero{min-height:430px;border:1px solid var(--line);border-radius:30px;padding:56px 64px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;overflow:hidden;position:relative;background:linear-gradient(115deg,rgba(35,28,41,.96),rgba(23,19,27,.75));box-shadow:var(--shadow)}.magazine-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(212,245,106,.07),transparent 45%,rgba(182,156,255,.08));pointer-events:none}.hero-copy{position:relative;z-index:1}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.magazine-hero h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.055em;font-size:clamp(48px,7vw,92px);line-height:.91;max-width:720px;margin:16px 0 22px}.hero-deck{color:var(--muted);max-width:560px;line-height:1.65;font-size:17px}.hero-art{height:330px;position:relative;display:grid;place-items:center}.hero-orbit{position:absolute;border:1px solid rgba(212,245,106,.35);border-radius:50%;transform:rotate(-20deg)}.orbit-one{width:320px;height:210px}.orbit-two{width:240px;height:330px;border-color:rgba(182,156,255,.4);transform:rotate(34deg)}.hero-ticket{width:174px;height:230px;background:linear-gradient(145deg,#d4f56a,#9cc52c);color:#1b2110;transform:rotate(8deg);padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:18px 24px 0 rgba(0,0,0,.15);position:relative}.hero-ticket:after{content:"";position:absolute;right:-12px;top:0;height:100%;border-left:2px dashed rgba(27,33,16,.4)}.hero-ticket span{font-size:10px;font-weight:900;letter-spacing:.2em}.hero-ticket strong{font:700 31px/.9 Georgia,serif;letter-spacing:-.06em}.hero-ticket small{font-size:10px;line-height:1.3;max-width:90px}.hero-actions{display:flex;gap:16px;align-items:center;margin-top:28px}.text-button{padding:0;background:transparent;color:var(--ink);font-size:14px}.text-button span{color:var(--accent);font-size:20px;margin-left:5px}.flash{border:1px solid rgba(212,245,106,.24);background:rgba(212,245,106,.1);color:var(--accent);margin:16px 0 0}.signal-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:18px 0 58px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.signal-row>div{padding:20px 18px;border-right:1px solid var(--line)}.signal-row>div:last-child{border-right:0}.signal-label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:7px}.signal-row strong{font-size:17px;font-weight:650}
+    .feature-section{margin-top:52px}.section-intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.section-intro h2,.panel h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;font-size:36px;margin:5px 0 8px}.section-intro p:not(.eyebrow),.panel>p{color:var(--muted);margin:0;line-height:1.5}.view-switcher{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px}.view-button{padding:9px 15px;background:transparent;color:var(--muted);font-size:12px}.view-button.active{background:var(--ink);color:#211a24}.calendar-view{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:rgba(255,255,255,.025)}.calendar-head{padding:13px 14px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid var(--line)}.calendar-day{min-height:112px;padding:10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.calendar-day:nth-child(7n){border-right:0}.calendar-number{font-size:12px;color:var(--muted);margin-bottom:8px}.calendar-event{display:block;padding:7px 8px;border-radius:8px;background:rgba(212,245,106,.14);border-left:2px solid var(--accent);font-size:11px;line-height:1.2;margin-top:4px;cursor:pointer}.calendar-event small{display:block;color:var(--muted);margin-top:3px}.event-feed{display:none;grid-template-columns:repeat(2,1fr);gap:16px}.event-feed.list-mode{display:grid}.event-card{border:1px solid var(--line);border-radius:22px;padding:0;overflow:hidden;background:linear-gradient(145deg,rgba(43,33,49,.94),rgba(26,22,30,.84));transition:transform .2s,border-color .2s}.event-card:hover{transform:translateY(-4px);border-color:rgba(212,245,106,.45)}.event-card-top{padding:20px;min-height:148px;position:relative;background:radial-gradient(circle at 80% 10%,rgba(182,156,255,.28),transparent 36%)}.event-date{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em}.event-card h3{font:400 29px/.98 Georgia,serif;margin:28px 0 6px;letter-spacing:-.04em}.event-subtitle{color:var(--muted);font-size:13px}.event-card-body{padding:16px 20px;border-top:1px solid var(--line)}.event-card-meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px}.event-card-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.event-card-footer .small-link{font-size:13px}.event-card-footer button{font-size:12px;padding:8px 12px}.badge{padding:5px 9px}.badge-strong{color:var(--accent);border-color:rgba(212,245,106,.25);background:rgba(212,245,106,.08)}.badge-favorite{color:#ffd8a8;border-color:rgba(255,216,168,.25);background:rgba(255,216,168,.08)}
+    .artist-section{padding-top:12px}.artist-rail{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.artist-card{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel);cursor:pointer;transition:transform .2s,border-color .2s}.artist-card:hover{transform:translateY(-5px);border-color:rgba(212,245,106,.45)}.artist-art{height:180px;display:flex;align-items:end;padding:17px;position:relative;background:linear-gradient(135deg,var(--artist-color),#221c28)}.artist-art:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(0,0,0,.62))}.artist-initials{position:relative;z-index:1;font:400 48px/.8 Georgia,serif;color:#fff;letter-spacing:-.08em}.artist-card-copy{padding:15px}.artist-card h3{font:400 22px Georgia,serif;margin:0 0 7px}.artist-card .meta{font-size:12px}.artist-card .badge{margin-top:12px}.artist-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px}.artist-modal[hidden]{display:none}.modal-backdrop{position:absolute;inset:0;background:rgba(8,6,10,.78);backdrop-filter:blur(10px)}.artist-profile{position:relative;z-index:1;width:min(720px,100%);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:28px;background:#211a24;box-shadow:var(--shadow);padding:30px}.modal-close{position:absolute;right:18px;top:14px;background:rgba(255,255,255,.08);color:var(--ink);font-size:24px;padding:4px 12px}.profile-hero{display:flex;gap:20px;align-items:end;margin-bottom:24px}.profile-art{width:120px;height:120px;border-radius:20px;background:linear-gradient(135deg,var(--artist-color),#33213f);display:grid;place-items:center;font:48px Georgia,serif}.profile-hero h2{font:400 44px/.95 Georgia,serif;margin:0 0 8px}.profile-events{display:grid;gap:10px}.profile-event{display:flex;justify-content:space-between;gap:16px;padding:14px;border:1px solid var(--line);border-radius:14px}.profile-event strong{display:block}.profile-event span{color:var(--muted);font-size:12px}.utility-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:72px}.panel{border-radius:24px;background:var(--panel);padding:28px}.panel-kicker{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.manage-panel h2,.operations-panel h2{margin-top:8px}.compact-list{margin-top:22px}.compact-list .card{background:rgba(255,255,255,.025)}.agent-block{border-top:1px solid var(--line);margin-top:28px;padding-top:22px}.agent-block h3{font:400 23px Georgia,serif}.legacy-tools{display:none}
+    @media (max-width: 880px){.topbar{align-items:flex-start;flex-wrap:wrap}.nav-tabs{order:3;width:100%;justify-content:center}.magazine-hero{grid-template-columns:1fr;padding:38px 28px}.hero-art{height:220px}.signal-row{grid-template-columns:repeat(2,1fr)}.signal-row>div:nth-child(2){border-right:0}.event-feed{grid-template-columns:1fr}.artist-rail{grid-template-columns:repeat(2,1fr)}.utility-layout{grid-template-columns:1fr}.section-intro{align-items:flex-start;flex-direction:column}.calendar-view{overflow:auto;min-width:690px}.calendar-view{grid-template-columns:repeat(7,100px)}}
+    @media (max-width: 520px){.shell{width:calc(100vw - 24px)}.top-actions{width:100%}.top-actions button{flex:1}.artist-rail{grid-template-columns:1fr 1fr}.artist-art{height:130px}.magazine-hero h1{font-size:54px}.brand small{display:none}}
+    .calendar-toolbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:-8px 0 18px;color:var(--ink);font-size:14px}.month-button{width:34px;height:34px;padding:0;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-size:18px}.month-button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+    .artist-list{display:grid;gap:7px;margin-top:22px;max-height:430px;overflow:auto;padding-right:4px}.artist-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:rgba(255,255,255,.025)}.artist-row:hover{border-color:rgba(212,245,106,.35)}.artist-row-art{width:38px;height:38px;border-radius:10px;background-size:cover;background-position:center;background:linear-gradient(135deg,var(--artist-color),#211b26);display:grid;place-items:center;font:17px Georgia,serif;color:#fff}.artist-row-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist-row-meta{display:block;color:var(--muted);font-size:11px;margin-top:2px}.tier-select{width:auto;min-width:94px;padding:7px 9px;border-radius:10px;font-size:12px}.artist-row .small-button{padding:7px 10px;font-size:12px}.artist-row .danger{display:none}.operations-panel .history-item{padding:11px 13px}.operations-panel .history-item .meta{display:none}.operations-panel .history-item details{margin-top:8px;color:var(--muted);font-size:12px}.operations-panel .history-item summary{cursor:pointer;color:var(--coral);font-size:12px}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>encore</span><small>your concert magazine</small></div>
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button class="nav-tab active" data-scroll="discover">Discover</button>
+        <button class="nav-tab" data-scroll="calendar-section">Calendar</button>
+        <button class="nav-tab" data-scroll="artists-section">Artists</button>
+      </nav>
+      <div class="top-actions"><button id="spotify-connect" class="secondary small-button" type="button">Connect Spotify</button><button id="run-sync" class="primary small-button" type="button">Refresh my world</button><button id="refresh-seatgeek" hidden type="button">Refresh</button><a class="button-link icon-button" href="/docs" aria-label="Open API docs">↗</a></div>
+    </header>
+
+    <section id="discover" class="magazine-hero">
+      <div class="hero-copy"><p class="eyebrow">Issue 01 · Bay Area edition</p><h1>Your next great night out is already playing.</h1><p class="hero-deck">Encore follows the artists you love, notices the ones you’re discovering, and brings the shows worth leaving the house for into one beautiful place.</p><div class="hero-actions"><button class="primary" type="button" onclick="document.getElementById('calendar-section').scrollIntoView({behavior:'smooth'})">See what’s coming</button><button class="text-button" type="button" onclick="document.getElementById('artists-section').scrollIntoView({behavior:'smooth'})">Explore artists <span>→</span></button></div></div>
+      <div class="hero-art" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-ticket"><span>LIVE</span><strong>TONIGHT<br>SOON</strong><small>music worth making plans for</small></div></div>
+    </section>
+    <div class="flash" id="flash"></div>
+    <section class="signal-row"><div><span class="signal-label">Spotify</span><strong id="spotify-status">checking...</strong></div><div><span class="signal-label">On your radar</span><strong id="artist-count">0 artists</strong></div><div><span class="signal-label">Upcoming</span><strong id="event-count">0 shows</strong></div><div><span class="signal-label">Last refresh</span><strong id="follow-up-count">0 follow-ups</strong></div></section>
+
+    <section id="calendar-section" class="feature-section"><div class="section-intro"><div><p class="eyebrow">The editorial calendar</p><h2>Shows worth making plans for</h2><p>Past shows are tucked away automatically; your calendar starts with what’s still ahead.</p></div><div class="view-switcher"><button id="calendar-view-button" class="view-button active" type="button">Calendar</button><button id="list-view-button" class="view-button" type="button">List</button></div></div><div class="calendar-toolbar"><button id="previous-month" class="month-button" type="button" aria-label="Previous month">←</button><strong id="calendar-month">Upcoming</strong><button id="next-month" class="month-button" type="button" aria-label="Next month">→</button></div><div id="calendar-view" class="calendar-view"></div><div id="events-list" class="event-feed"></div></section>
+
+    <section class="feature-section artist-section"><div class="section-intro"><div><p class="eyebrow">The people behind the nights</p><h2>Artists in your orbit</h2><p>Tap an artist to see their story, upcoming dates, and why they’re on your radar.</p></div><button class="text-button" type="button" onclick="document.getElementById('artist-form').scrollIntoView({behavior:'smooth'})">Add an artist <span>+</span></button></div><div id="artist-spotlight" class="artist-rail"></div></section>
+
+    <section id="artists-section" class="utility-layout"><div class="panel manage-panel"><div class="panel-kicker">Your collection</div><h2>Curate your artists</h2><p>Keep the list light: name, tier, and a quick profile.</p><form id="artist-form"><div class="field-group"><label>Artist name<input id="artist-name" name="name" required autocomplete="off" placeholder="Search an artist"></label><input id="artist-spotify-id" name="spotify_id" type="hidden"><input id="artist-image-url" name="image_url" type="hidden"><div id="artist-suggestions" class="suggestions"></div></div><label>Official site URL<input id="artist-site" name="official_site_url" placeholder="Optional"></label><label>Travel scope<select id="travel-scope" name="travel_scope"><option value="us_wide">US-wide</option><option value="bay_area">Bay Area</option><option value="california_only">California only</option></select></label><label class="checkbox"><input id="exclude-festivals" type="checkbox" name="exclude_festivals"> Exclude festivals</label><button class="primary" type="submit">Add to Tier 1</button></form><div id="artists-list" class="artist-list"></div><div id="artist-debug-panel" class="debug-panel"></div></div><div class="panel operations-panel"><div class="panel-kicker">Behind the scenes</div><h2>Signal check</h2><p>Provider health and the last refresh, kept out of your main planning flow.</p><div id="sync-summary" class="debug-grid"></div><div id="sync-history-list" class="list"></div><div class="agent-block"><h3>Agent queue</h3><p>Follow-ups from incomplete provider results.</p><div id="follow-ups-list" class="list"></div></div></div></section>
+
+    <section class="legacy-tools" hidden><form id="price-extract-form"><textarea id="price-html"></textarea></form><div id="price-extract-result"></div><div id="seatgeek-status"></div></section>
+  </main>
+  <div id="artist-modal" class="artist-modal" hidden><div class="modal-backdrop" onclick="closeArtistProfile()"></div><article class="artist-profile"><button class="modal-close" type="button" onclick="closeArtistProfile()">×</button><div id="artist-profile-content"></div></article></div>
+
+  <script>
+    const spotifyStatus = document.getElementById("spotify-status");
+    const seatgeekStatus = document.getElementById("seatgeek-status");
+    const artistCount = document.getElementById("artist-count");
+    const eventCount = document.getElementById("event-count");
+    const followUpCount = document.getElementById("follow-up-count");
+    const artistsList = document.getElementById("artists-list");
+    const eventsList = document.getElementById("events-list");
+    const followUpsList = document.getElementById("follow-ups-list");
+    const syncSummary = document.getElementById("sync-summary");
+    const syncHistoryList = document.getElementById("sync-history-list");
+    const artistDebugPanel = document.getElementById("artist-debug-panel");
+    const priceExtractResult = document.getElementById("price-extract-result");
+    const artistNameInput = document.getElementById("artist-name");
+    const artistSpotifyIdInput = document.getElementById("artist-spotify-id");
+    const artistSuggestions = document.getElementById("artist-suggestions");
+    const flash = document.getElementById("flash");
+    let suggestionTimer = null;
+    let currentArtists = [];
+    let currentEvents = [];
+    let calendarCursor = null;
+
+    function showFlash(message) {
+      flash.textContent = message;
+      flash.style.display = "block";
+    }
+
+    function clearFlash() {
+      flash.style.display = "none";
+      flash.textContent = "";
+    }
+
+    function formatDate(value) {
+      if (!value) return "Unknown date";
+      return new Date(value).toLocaleString();
+    }
+
+    async function fetchJson(url, options) {
+      const apiBase = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+      const response = await fetch(`${apiBase}${url}`, options);
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || "Request failed");
+      }
+      return response.json();
+    }
+
+    function initials(name) {
+      return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+    }
+
+    function artistColor(name) {
+      const colors = ["#6e4bc1", "#bc583d", "#2f7780", "#8c6b2e", "#914d78", "#47784e"];
+      return colors[[...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % colors.length];
+    }
+
+    function shortDate(value, options = { month: "short", day: "numeric" }) {
+      if (!value) return "Date TBA";
+      return new Date(value).toLocaleDateString(undefined, options);
+    }
+
+    function renderArtists(artists, events) {
+      const spotlight = document.getElementById("artist-spotlight");
+      spotlight.innerHTML = artists.length ? artists.slice(0, 8).map((artist) => {
+        const artistEvents = events.filter((event) => event.artist_name.toLowerCase() === artist.name.toLowerCase());
+        const nextEvent = artistEvents.filter((event) => new Date(event.event_datetime) >= new Date()).sort((a, b) => new Date(a.event_datetime) - new Date(b.event_datetime))[0];
+        const color = artistColor(artist.name);
+        const artwork = artist.image_url ? `background-image:url('${artist.image_url}')` : `--artist-color:${color}`;
+        return `<article class="artist-card" onclick="showArtistProfile(${artist.id})"><div class="artist-art" style="${artwork}">${artist.image_url ? "" : `<span class="artist-initials">${initials(artist.name)}</span>`}</div><div class="artist-card-copy"><h3>${artist.name}</h3><div class="meta">${nextEvent ? `Next up · ${shortDate(nextEvent.event_datetime)}` : "Watching for new dates"}</div><span class="badge ${artist.tier === "tier_1" ? "badge-favorite" : "badge-strong"}">${artist.tier === "tier_1" ? "Your favorite" : "On your radar"}</span></div></article>`;
+      }).join("") : `<div class="empty">Connect Spotify or add an artist to start your magazine.</div>`;
+
+      artistsList.innerHTML = artists.length ? artists.map((artist) => {
+        const color = artistColor(artist.name);
+        const artwork = artist.image_url ? `background-image:url('${artist.image_url}')` : `--artist-color:${color}`;
+        return `<article class="artist-row"><div class="artist-row-art" style="${artwork}">${artist.image_url ? "" : initials(artist.name)}</div><div><span class="artist-row-name">${artist.name}</span><span class="artist-row-meta">${artist.is_active ? "Watching" : "Paused"}</span></div><select class="tier-select" id="tier-${artist.id}" aria-label="Tier for ${artist.name}"><option value="tier_1" ${artist.tier === "tier_1" ? "selected" : ""}>Tier 1</option><option value="tier_2" ${artist.tier === "tier_2" ? "selected" : ""}>Tier 2</option><option value="tier_3" ${artist.tier === "tier_3" ? "selected" : ""}>Tier 3</option></select><div class="card-actions"><button class="secondary small-button" type="button" onclick="saveArtist(${artist.id})">Save</button><button class="secondary small-button" type="button" onclick="showArtistProfile(${artist.id})">Profile</button></div></article>`;
+      }).join("") : `<div class="empty">No artists yet.</div>`;
+    }
+
+    function renderEvents(events) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const visibleEvents = events.filter((event) => !event.is_hidden && new Date(event.event_datetime) >= today).sort((a, b) => new Date(a.event_datetime) - new Date(b.event_datetime));
+      if (!calendarCursor && visibleEvents.length) {
+        const firstUpcoming = new Date(visibleEvents[0].event_datetime);
+        calendarCursor = new Date(firstUpcoming.getFullYear(), firstUpcoming.getMonth(), 1);
+      }
+      eventsList.innerHTML = visibleEvents.length ? visibleEvents.map((event) => `<article class="event-card"><div class="event-card-top"><div class="event-date">${shortDate(event.event_datetime, { weekday: "short", month: "long", day: "numeric" })}</div><h3>${event.artist_name}</h3><div class="event-subtitle">${event.title}</div><div class="event-badges">${event.is_favorite ? `<span class="badge badge-favorite">Saved</span>` : ""}${event.presale_datetime ? `<span class="badge badge-strong">Presale ${shortDate(event.presale_datetime)}</span>` : ""}</div></div><div class="event-card-body"><div class="event-card-meta"><span>◉ ${event.venue}</span><span>⌖ ${event.city}${event.region ? `, ${event.region}` : ""}</span></div><div class="event-card-footer">${event.ticket_url ? `<a class="small-link" href="${event.ticket_url}" target="_blank" rel="noreferrer">Official tickets ↗</a>` : `<span class="meta">Ticket link coming soon</span>`}<button class="secondary small-button" type="button" onclick="toggleFavoriteEvent(${event.id}, ${event.is_favorite ? "false" : "true"})">${event.is_favorite ? "Unsave" : "Save date"}</button></div></div></article>`).join("") : `<div class="empty">No upcoming shows yet. Run a refresh or add an artist to your orbit.</div>`;
+      renderCalendar(visibleEvents);
+    }
+
+    function renderCalendar(events) {
+      const calendar = document.getElementById("calendar-view");
+      const now = new Date();
+      const minimumMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      if (!calendarCursor || calendarCursor < minimumMonth) calendarCursor = minimumMonth;
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      const first = new Date(year, month, 1);
+      const days = new Date(year, month + 1, 0).getDate();
+      document.getElementById("calendar-month").textContent = calendarCursor.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      document.getElementById("previous-month").disabled = calendarCursor <= minimumMonth;
+      const cells = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => `<div class="calendar-head">${day}</div>`).join("");
+      let body = Array(first.getDay()).fill(`<div class="calendar-day"></div>`).join("");
+      for (let day = 1; day <= days; day += 1) {
+        const dayEvents = events.filter((event) => { const date = new Date(event.event_datetime); return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day; });
+        body += `<div class="calendar-day"><div class="calendar-number">${day}</div>${dayEvents.map((event) => `<div class="calendar-event" onclick="showArtistProfileByName('${event.artist_name.replace(/'/g, "\\'")}')">${event.artist_name}<small>${event.venue}</small></div>`).join("")}</div>`;
+      }
+      calendar.innerHTML = cells + body;
+    }
+
+    function showArtistProfile(artistId) {
+      const artist = currentArtists.find((item) => item.id === artistId);
+      if (!artist) return;
+      const events = currentEvents.filter((event) => event.artist_name.toLowerCase() === artist.name.toLowerCase() && !event.is_hidden);
+      const color = artistColor(artist.name);
+      const artwork = artist.image_url ? `background-image:url('${artist.image_url}')` : `--artist-color:${color}`;
+      document.getElementById("artist-profile-content").innerHTML = `<div class="profile-hero"><div class="profile-art" style="${artwork}">${artist.image_url ? "" : initials(artist.name)}</div><div><p class="eyebrow">${artist.tier.replace("tier_", "Tier ")} artist</p><h2>${artist.name}</h2><div class="meta">${artist.travel_scope.replaceAll("_", " ")} · ${artist.is_active ? "Actively watching" : "Paused"}</div></div></div><p class="meta">Encore is watching for new dates, presales, and local appearances from this artist.</p><h3>Upcoming dates</h3><div class="profile-events">${events.length ? events.map((event) => `<div class="profile-event"><div><strong>${shortDate(event.event_datetime, { weekday: "short", month: "long", day: "numeric" })}</strong><span>${event.venue} · ${event.city}</span></div>${event.ticket_url ? `<a class="small-link" href="${event.ticket_url}" target="_blank" rel="noreferrer">Tickets ↗</a>` : ""}</div>`).join("") : `<div class="empty">No upcoming dates found yet.</div>`}</div>`;
+      document.getElementById("artist-modal").hidden = false;
+    }
+
+    function showArtistProfileByName(name) { const artist = currentArtists.find((item) => item.name.toLowerCase() === name.toLowerCase()); if (artist) showArtistProfile(artist.id); }
+    function closeArtistProfile() { document.getElementById("artist-modal").hidden = true; }
+
+    async function refreshStatus() {
+      const [auth, seatgeek, artists, events, followUps, syncHistory] = await Promise.all([
+        fetchJson("/api/v1/auth/spotify/status"),
+        fetchJson("/api/v1/prices/seatgeek/status"),
+        fetchJson("/api/v1/artists"),
+        fetchJson("/api/v1/events"),
+        fetchJson("/api/v1/agent/follow-ups"),
+        fetchJson("/api/v1/sync/history")
+      ]);
+
+      spotifyStatus.innerHTML = auth.connected
+        ? "<strong>Connected</strong>"
+        : "Not connected";
+      seatgeekStatus.innerHTML = seatgeek.configured
+        ? "SeatGeek: <strong>configured</strong>"
+        : "SeatGeek: pending";
+      artistCount.textContent = `${artists.length} artists`;
+      eventCount.textContent = `${events.filter((event) => !event.is_hidden).length} shows`;
+      followUpCount.textContent = `${followUps.length} follow-ups`;
+      currentArtists = artists;
+      currentEvents = events;
+      renderArtists(artists, events);
+      renderEvents(events);
+
+      followUpsList.innerHTML = followUps.length
+        ? followUps.map((task) => `
+            <article class="card">
+              <h3>${task.reason.replaceAll("_", " ")}</h3>
+              <div class="meta">
+                Provider: ${task.provider}<br>
+                Artist ID: ${task.artist_id}<br>
+                Retry after: ${formatDate(task.run_after)}<br>
+                Attempts: ${task.attempt_count}
+              </div>
+            </article>
+          `).join("")
+        : `<div class="empty">No actionable follow-ups right now. Provider outages stay in sync history.</div>`;
+
+      const latestSync = syncHistory[0];
+      syncSummary.innerHTML = latestSync ? `
+        <div class="debug-stat"><strong>Last sync time</strong>${formatDate(latestSync.finished_at)}</div>
+        <div class="debug-stat"><strong>Artists processed</strong>${latestSync.artists_processed}</div>
+        <div class="debug-stat"><strong>Events found</strong>${latestSync.discovered_events}</div>
+        <div class="debug-stat"><strong>Errors encountered</strong>${latestSync.error_count}</div>
+      ` : `<div class="debug-item">No sync history yet.</div>`;
+
+      syncHistoryList.innerHTML = syncHistory.length
+        ? syncHistory.map((entry) => `
+            <article class="history-item">
+              <strong>${formatDate(entry.finished_at)}</strong>
+              <div class="history-row">
+                <span>Status: ${entry.status}</span>
+                <span>Artists: ${entry.artists_processed}</span>
+                <span>Events: ${entry.discovered_events}</span>
+                <span>Errors: ${entry.error_count}</span>
+              </div>
+              ${entry.error_summary ? `<details><summary>${entry.error_count} provider issue${entry.error_count === 1 ? "" : "s"} — view details</summary><div>${entry.error_summary}</div></details>` : ""}
+            </article>
+          `).join("")
+        : `<div class="empty">No sync runs recorded yet.</div>`;
+    }
+
+    function hideSuggestions() {
+      artistSuggestions.style.display = "none";
+      artistSuggestions.innerHTML = "";
+    }
+
+    function renderSuggestions(items) {
+      if (!items.length) {
+        hideSuggestions();
+        return;
+      }
+      artistSuggestions.innerHTML = items.map((item) => `
+        <button class="suggestion-item" type="button" data-name="${item.name.replace(/"/g, "&quot;")}" data-spotify-id="${item.spotify_id || ""}" data-image-url="${item.image_url || ""}">
+          <span class="suggestion-avatar" style="${item.image_url ? `background-image:url('${item.image_url}')` : ""}"></span>
+          <span>
+            <div class="suggestion-name">${item.name}</div>
+            <div class="suggestion-subtitle">${item.subtitle || item.source}</div>
+          </span>
+        </button>
+      `).join("");
+      artistSuggestions.style.display = "block";
+      artistSuggestions.querySelectorAll(".suggestion-item").forEach((button) => {
+        button.addEventListener("click", () => {
+          artistNameInput.value = button.dataset.name || "";
+          artistSpotifyIdInput.value = button.dataset.spotifyId || "";
+          document.getElementById("artist-image-url").value = button.dataset.imageUrl || "";
+          hideSuggestions();
+        });
+      });
+    }
+
+    document.getElementById("spotify-connect").addEventListener("click", async () => {
+      clearFlash();
+      const payload = await fetchJson("/api/v1/auth/spotify/connect");
+      window.location.href = payload.authorize_url;
+    });
+
+    document.querySelectorAll("[data-scroll]").forEach((button) => {
+      button.addEventListener("click", () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: "smooth" }));
+    });
+
+    document.getElementById("calendar-view-button").addEventListener("click", () => {
+      document.getElementById("calendar-view").style.display = "grid";
+      eventsList.classList.remove("list-mode");
+      document.getElementById("calendar-view-button").classList.add("active");
+      document.getElementById("list-view-button").classList.remove("active");
+    });
+
+    document.getElementById("list-view-button").addEventListener("click", () => {
+      document.getElementById("calendar-view").style.display = "none";
+      eventsList.classList.add("list-mode");
+      document.getElementById("list-view-button").classList.add("active");
+      document.getElementById("calendar-view-button").classList.remove("active");
+    });
+
+    document.getElementById("previous-month").addEventListener("click", () => {
+      calendarCursor.setMonth(calendarCursor.getMonth() - 1);
+      renderCalendar(currentEvents.filter((event) => !event.is_hidden && new Date(event.event_datetime) >= new Date()));
+    });
+
+    document.getElementById("next-month").addEventListener("click", () => {
+      calendarCursor.setMonth(calendarCursor.getMonth() + 1);
+      renderCalendar(currentEvents.filter((event) => !event.is_hidden && new Date(event.event_datetime) >= new Date()));
+    });
+
+    document.getElementById("run-sync").addEventListener("click", async () => {
+      clearFlash();
+      const result = await fetchJson("/api/v1/sync/full", { method: "POST" });
+      showFlash(`Sync complete. Imported ${result.imported_artists} artists, discovered ${result.discovered_events} new events, added ${result.price_snapshots_added || 0} price snapshots, and queued ${result.queued_follow_ups} follow-ups.`);
+      await refreshStatus();
+    });
+
+    document.getElementById("refresh-seatgeek").addEventListener("click", async () => {
+      clearFlash();
+      const result = await fetchJson("/api/v1/prices/seatgeek/refresh", { method: "POST" });
+      if (!result.configured) {
+        showFlash("SeatGeek is not configured yet. Add SEATGEEK_CLIENT_ID to .env once access is approved.");
+        return;
+      }
+      showFlash(`SeatGeek refresh complete. Checked ${result.events_checked} events, found ${result.matches_found} matches, and added ${result.snapshots_created} price snapshots.`);
+      await refreshStatus();
+    });
+
+    document.getElementById("artist-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearFlash();
+      // Preserve manual names exactly. A suggestion is only adopted after the user
+      // explicitly clicks it, so “Adela” can never be silently changed to “Adele”.
+      const artistName = document.getElementById("artist-name").value.trim();
+      const spotifyId = document.getElementById("artist-spotify-id").value || null;
+      const payload = {
+        name: artistName,
+        spotify_id: spotifyId,
+        image_url: document.getElementById("artist-image-url").value || null,
+        official_site_url: document.getElementById("artist-site").value || null,
+        travel_scope: document.getElementById("travel-scope").value,
+        exclude_festivals: document.getElementById("exclude-festivals").checked
+      };
+      await fetchJson("/api/v1/artists/manual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      showFlash(`Added ${payload.name} to your Tier 1 watchlist.`);
+      event.target.reset();
+      artistSpotifyIdInput.value = "";
+      document.getElementById("travel-scope").value = "us_wide";
+      hideSuggestions();
+      await refreshStatus();
+    });
+
+    document.getElementById("price-extract-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearFlash();
+      const html = document.getElementById("price-html").value.trim();
+      if (!html) {
+        priceExtractResult.innerHTML = `<div class="debug-item">Paste an HTML snippet first.</div>`;
+        return;
+      }
+      try {
+        const result = await fetchJson("/api/v1/prices/demo/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ html })
+        });
+        priceExtractResult.innerHTML = `
+          <div class="debug-item">
+            <strong>${result.min_price !== null && result.min_price !== undefined ? `${result.currency} ${result.min_price}` : "No price found"}</strong><br>
+            Confidence: ${result.confidence}<br>
+            ${result.source_text ? `Source text: <span class="mono">${result.source_text}</span><br>` : ""}
+            ${result.reason}
+          </div>
+        `;
+      } catch (error) {
+        priceExtractResult.innerHTML = `<div class="debug-item mono">${error.message}</div>`;
+      }
+    });
+
+      artistNameInput.addEventListener("input", () => {
+      artistSpotifyIdInput.value = "";
+      document.getElementById("artist-image-url").value = "";
+      const query = artistNameInput.value.trim();
+      if (suggestionTimer) {
+        window.clearTimeout(suggestionTimer);
+      }
+      if (query.length < 2) {
+        hideSuggestions();
+        return;
+      }
+      suggestionTimer = window.setTimeout(async () => {
+        try {
+          const items = await fetchJson(`/api/v1/artists/suggest?q=${encodeURIComponent(query)}&limit=5`);
+          renderSuggestions(items);
+        } catch (error) {
+          artistSuggestions.innerHTML = `<div class="suggestion-item"><span class="suggestion-avatar">↻</span><span><div class="suggestion-name">Reconnect Spotify to search artists</div><div class="suggestion-subtitle">You can still add a manual artist name below.</div></span></div>`;
+          artistSuggestions.style.display = "block";
+        }
+      }, 180);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!artistSuggestions.contains(event.target) && event.target !== artistNameInput) {
+        hideSuggestions();
+      }
+    });
+
+    async function showArtistDebug(artistId) {
+      clearFlash();
+      artistDebugPanel.style.display = "block";
+      artistDebugPanel.innerHTML = "<h3>Loading debug info...</h3>";
+      try {
+        const debug = await fetchJson(`/api/v1/artists/${artistId}/debug`);
+        if (debug.error) {
+          artistDebugPanel.innerHTML = `
+            <h3>${debug.artist ? debug.artist.name : "Artist"} Debug</h3>
+            <div class="debug-item mono">${debug.error}</div>
+          `;
+          return;
+        }
+
+        const accepted = (debug.accepted_events || []).map((item) => `
+          <div class="debug-item">
+            <strong>${item.title}</strong><br>
+            ${item.venue} · ${item.city}${item.region ? `, ${item.region}` : ""}<br>
+            ${formatDate(item.event_datetime)}${item.is_incomplete ? "<br>Missing some details" : ""}
+          </div>
+        `).join("");
+
+        const filtered = (debug.filtered_examples || []).map((item) => `
+          <div class="debug-item">
+            <strong>${item.title}</strong><br>
+            Filtered reason: ${item.reason}
+          </div>
+        `).join("");
+
+        const followUps = (debug.pending_follow_ups || []).map((item) => `
+          <div class="debug-item">
+            <strong>${item.reason}</strong><br>
+            Retry after: ${formatDate(item.run_after)}<br>
+            Attempts: ${item.attempt_count}
+          </div>
+        `).join("");
+
+        const candidates = (debug.attraction_candidates || []).map((item) => `
+          <div class="debug-item">
+            <strong>${item.name}</strong><br>
+            ID: <span class="mono">${item.id || "n/a"}</span><br>
+            Upcoming events: ${item.upcoming_events ?? "unknown"}
+          </div>
+        `).join("");
+
+        const matched = debug.matched_attraction
+          ? `
+            <div class="debug-item">
+              <strong>${debug.matched_attraction.name}</strong><br>
+              ID: <span class="mono">${debug.matched_attraction.id}</span><br>
+              Match score: ${debug.matched_attraction.score ?? "n/a"}<br>
+              Upcoming events: ${debug.matched_attraction.upcoming_events ?? "unknown"}
+            </div>
+          `
+          : `<div class="debug-item">No Ticketmaster attraction match found.</div>`;
+
+        artistDebugPanel.innerHTML = `
+          <h3>${debug.artist.name} Debug</h3>
+          <div class="meta">Tier: ${debug.artist.tier} · Scope: ${debug.artist.travel_scope} · Festivals excluded: ${debug.artist.exclude_festivals ? "yes" : "no"}</div>
+          <div class="debug-grid">
+            <div class="debug-stat"><strong>Matched attraction</strong>${debug.matched_attraction ? debug.matched_attraction.name : "None"}</div>
+            <div class="debug-stat"><strong>Raw Ticketmaster events</strong>${debug.raw_event_count}</div>
+            <div class="debug-stat"><strong>Accepted events</strong>${debug.accepted_event_count}</div>
+            <div class="debug-stat"><strong>Filtered events</strong>${debug.filtered_event_count}</div>
+          </div>
+          <h3>Matched Attraction</h3>
+          <div class="debug-list">${matched}</div>
+          <h3>Attraction Candidates</h3>
+          <div class="debug-list">${candidates || '<div class="debug-item">No candidates returned.</div>'}</div>
+          <h3>Accepted Events</h3>
+          <div class="debug-list">${accepted || '<div class="debug-item">No accepted events.</div>'}</div>
+          <h3>Filtered Examples</h3>
+          <div class="debug-list">${filtered || '<div class="debug-item">No filtered examples.</div>'}</div>
+          <h3>Filtered Reason Counts</h3>
+          <div class="debug-item mono">${JSON.stringify(debug.filtered_reason_counts || {}, null, 2)}</div>
+          <h3>Pending Follow-ups</h3>
+          <div class="debug-list">${followUps || '<div class="debug-item">No queued follow-ups.</div>'}</div>
+        `;
+      } catch (error) {
+        artistDebugPanel.innerHTML = `<h3>Debug error</h3><div class="debug-item mono">${error.message}</div>`;
+      }
+    }
+
+    async function saveArtist(artistId) {
+      clearFlash();
+      const payload = {
+        tier: document.getElementById(`tier-${artistId}`).value,
+      };
+      await fetchJson(`/api/v1/artists/${artistId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      showFlash("Artist updated.");
+      await refreshStatus();
+    }
+
+    async function deleteArtist(artistId, artistName) {
+      clearFlash();
+      if (!window.confirm(`Delete ${artistName}? This removes the artist and their saved events.`)) {
+        return;
+      }
+      await fetchJson(`/api/v1/artists/${artistId}`, {
+        method: "DELETE"
+      });
+      showFlash(`${artistName} deleted.`);
+      await refreshStatus();
+    }
+
+    async function toggleFavoriteEvent(eventId, shouldFavorite) {
+      clearFlash();
+      await fetchJson(`/api/v1/events/${eventId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_favorite: shouldFavorite, is_hidden: false })
+      });
+      showFlash(shouldFavorite ? "Event favorited." : "Event unfavorited.");
+      await refreshStatus();
+    }
+
+    async function deleteEvent(eventId, artistName) {
+      clearFlash();
+      if (!window.confirm(`Hide this ${artistName} concert from your list?`)) {
+        return;
+      }
+      await fetchJson(`/api/v1/events/${eventId}`, {
+        method: "DELETE"
+      });
+      showFlash("Event removed from your list.");
+      await refreshStatus();
+    }
+
+    if (new URLSearchParams(window.location.search).get("spotify") === "connected") {
+      showFlash("Spotify connected successfully.");
+      window.history.replaceState({}, "", "/");
+    }
+
+    refreshStatus().catch((error) => {
+      showFlash(`Could not load data: ${error.message}`);
+    });
+
+    document.getElementById("calendar-view-button").click();
+  </script>
+</body>
+</html>
