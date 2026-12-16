@@ -16,5 +16,6 @@ class SyncResponse(BaseModel):
     price_snapshots_added: int = 0
     seatgeek_events_checked: int = 0
     seatgeek_matches_found: int = 0
+    pulse_items_created: int = 0
     error_count: int
     error_summary: Optional[str]

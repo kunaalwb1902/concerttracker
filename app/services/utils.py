@@ -36,7 +36,16 @@ def build_dedupe_key(*, artist_name: str, venue: str, city: str, event_datetime:
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:32]
 
 
-def should_track_artist_in_region(artist: Artist, city: str | None, region: str | None, country: str | None) -> bool:
+def should_track_artist_in_region(
+    artist: Artist,
+    city: str | None,
+    region: str | None,
+    country: str | None = None,
+) -> bool:
+    # Keep the older three-argument helper shape working for callers that
+    # passed (city, country) before region was added explicitly.
+    if country is None and artist.tier == ArtistTier.TIER1 and artist.travel_scope == TravelScope.US_WIDE:
+        country = region
     if artist.tier == ArtistTier.TIER1 and artist.travel_scope == TravelScope.US_WIDE:
         return country in {None, "US", "USA", "United States"}
     if artist.travel_scope == TravelScope.BAY_AREA:

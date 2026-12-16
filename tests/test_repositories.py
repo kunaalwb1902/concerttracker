@@ -7,6 +7,7 @@ from app.db.base import Base
 from app.models.artist import Artist
 from app.models.enums import ChannelType, PresaleType, ProviderName, ReminderType
 from app.repositories.event_repository import EventRepository
+from app.repositories.pulse_repository import PulseRepository
 from app.repositories.reminder_repository import ReminderRepository
 from app.services.types import DiscoveredEvent
 
@@ -53,3 +54,40 @@ def test_reminder_repository_ensures_unique_jobs() -> None:
     assert repo.ensure_job(event_id=1, reminder_type=ReminderType.NEW_EVENT, channel=ChannelType.EMAIL, scheduled_for=scheduled_for) is True
     assert repo.ensure_job(event_id=1, reminder_type=ReminderType.NEW_EVENT, channel=ChannelType.EMAIL, scheduled_for=scheduled_for) is False
     assert len(repo.due_jobs(datetime(2026, 6, 1, 10, 1))) == 1
+
+
+def test_pulse_repository_is_idempotent_and_tracks_acknowledgement() -> None:
+    engine = create_engine("sqlite:///:memory:", future=True)
+    Base.metadata.create_all(engine)
+    session = sessionmaker(bind=engine, expire_on_commit=False)()
+    repo = PulseRepository(session)
+
+    first, created_first = repo.create_unique(
+        fingerprint="event:new:42",
+        kind="new_show",
+        title="The National has a new show",
+        reason="A new date was found.",
+        priority=5,
+        event_id=42,
+    )
+    second, created_second = repo.create_unique(
+        fingerprint="event:new:42",
+        kind="new_show",
+        title="Duplicate should not be created",
+        reason="Duplicate.",
+        priority=1,
+        event_id=42,
+    )
+
+    assert created_first is True
+    assert created_second is False
+    assert second.id == first.id
+    assert len(repo.list_active()) == 1
+
+    repo.mark_seen(first)
+    session.commit()
+    assert repo.list_active()[0].seen_at is not None
+
+    repo.dismiss(first)
+    session.commit()
+    assert repo.list_active() == []

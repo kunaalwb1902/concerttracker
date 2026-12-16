@@ -11,6 +11,7 @@ from app.core.config import Settings
 from app.models.enums import ProviderName
 from app.repositories.discovery_task_repository import DiscoveryTaskRepository
 from app.repositories.event_repository import EventRepository
+from app.repositories.pulse_repository import PulseRepository
 from app.repositories.sync_log_repository import SyncLogRepository
 from app.services.digest_service import DigestService
 from app.services.price_service import PriceService
@@ -30,6 +31,7 @@ class SyncService:
         self.sync_log_repository = SyncLogRepository(db)
         self.digest_service = DigestService(db)
         self.price_service = PriceService(db, settings)
+        self.pulse_repository = PulseRepository(db)
 
     def run_full_sync(self) -> dict[str, int]:
         started_at = utc_now_naive()
@@ -43,16 +45,30 @@ class SyncService:
         seatgeek_matches_found = 0
         error_count = 0
         error_summary: list[str] = []
+        pulse_items_created = 0
 
         # Provider outages belong in sync history, not in the actionable
         # agent queue. Clear legacy outage tasks from earlier syncs.
         self.discovery_task_repository.dismiss_source_failures()
 
+        existing_artist_ids = {artist.id for artist in self.discovery_agent.artist_repository.list_all()}
         try:
             imported_artists = self.artist_agent.ingest_spotify_sources()
         except Exception as exc:
             error_count += 1
             error_summary.append(f"Spotify import failed ({exc})")
+
+        for artist in self.discovery_agent.artist_repository.list_all():
+            if artist.id not in existing_artist_ids and artist.created_at >= started_at:
+                _, created = self.pulse_repository.create_unique(
+                    fingerprint=f"artist:new:{artist.id}",
+                    kind="new_artist",
+                    title=f"{artist.name} is on your radar",
+                    reason="This artist was newly discovered from your Spotify activity.",
+                    priority=3 if artist.tier.value == "tier_1" else 1,
+                    artist_id=artist.id,
+                )
+                pulse_items_created += int(created)
 
         due_tasks = self.discovery_task_repository.due_tasks(now)
         due_task_count = len(due_tasks)
@@ -80,6 +96,8 @@ class SyncService:
 
         discovered_artist_ids: set[int] = set()
         for discovered in discovery_result.events:
+            existing_event = self.event_repository.get_by_dedupe_key(discovered.dedupe_key)
+            previous_presale = existing_event.presale_datetime if existing_event else None
             event, created = self.event_repository.upsert_event(discovered)
             discovered_artist_ids.add(discovered.artist_id)
             if discovered.min_price is not None or discovered.max_price is not None:
@@ -95,8 +113,31 @@ class SyncService:
                 )
             self.db.flush()
             if created:
+                _, pulse_created = self.pulse_repository.create_unique(
+                    fingerprint=f"event:new:{event.id}",
+                    kind="new_show",
+                    title=f"{event.artist_name} has a new show",
+                    reason=f"{event.venue} in {event.city} on {event.event_datetime:%b %-d}.",
+                    priority=5 if event.artist_id in existing_artist_ids else 3,
+                    artist_id=event.artist_id,
+                    event_id=event.id,
+                    action_url=event.ticket_url,
+                )
+                pulse_items_created += int(pulse_created)
                 scheduled_reminders += self.notification_agent.schedule_event_notifications(event)
                 discovered_events += 1
+            elif event.presale_datetime and event.presale_datetime != previous_presale:
+                _, pulse_created = self.pulse_repository.create_unique(
+                    fingerprint=f"presale:{event.id}:{event.presale_datetime.isoformat()}",
+                    kind="presale",
+                    title=f"Presale detected for {event.artist_name}",
+                    reason=f"Presale opens {event.presale_datetime:%b %-d at %-I:%M %p}.",
+                    priority=6,
+                    artist_id=event.artist_id,
+                    event_id=event.id,
+                    action_url=event.ticket_url,
+                )
+                pulse_items_created += int(pulse_created)
 
         for artist_id in discovered_artist_ids:
             self.discovery_task_repository.complete_for_artist_provider(
@@ -154,6 +195,7 @@ class SyncService:
             "price_snapshots_added": price_snapshots_added,
             "seatgeek_events_checked": seatgeek_events_checked,
             "seatgeek_matches_found": seatgeek_matches_found,
+            "pulse_items_created": pulse_items_created,
             "error_count": error_count,
             "error_summary": " | ".join(error_summary) if error_summary else None,
         }
