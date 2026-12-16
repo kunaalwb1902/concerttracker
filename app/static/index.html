@@ -681,9 +681,13 @@
 
     function renderPulse(pulseItems, syncHistory) {
       const latestSync = syncHistory[0];
+     pulseList.innerHTML = pulseItems.length
+       ? pulseItems.map((item) => `<article class="pulse-item"><span class="pulse-label">${item.kind.replaceAll("_", " ")}</span><strong>${item.title}</strong><p>${item.reason}</p><div class="card-actions">${item.action_url ? `<a class="small-link" href="${item.action_url}" target="_blank" rel="noreferrer">Official tickets ↗</a>` : ""}<button class="secondary small-button" type="button" onclick="markPulse(${item.id}, 'seen')">Got it</button></div></article>`).join("")
+       : `<div class="pulse-empty">Nothing new to act on yet. Refresh your world to look for shows and presales.</div>`;
+      const upcoming = currentEvents.filter((event) => !event.is_hidden && new Date(event.event_datetime) >= new Date()).sort((a, b) => new Date(a.event_datetime) - new Date(b.event_datetime)).slice(0, 3);
       pulseList.innerHTML = pulseItems.length
         ? pulseItems.map((item) => `<article class="pulse-item"><span class="pulse-label">${item.kind.replaceAll("_", " ")}</span><strong>${item.title}</strong><p>${item.reason}</p><div class="card-actions">${item.action_url ? `<a class="small-link" href="${item.action_url}" target="_blank" rel="noreferrer">Official tickets ↗</a>` : ""}<button class="secondary small-button" type="button" onclick="markPulse(${item.id}, 'seen')">Got it</button></div></article>`).join("")
-        : `<div class="pulse-empty">Nothing new to act on yet. Refresh your world to look for shows and presales.</div>`;
+        : `<div class="pulse-empty"><strong>You're caught up.</strong><span>No new artists, shows, or presales were detected on the last refresh.</span>${upcoming.length ? `<div class="pulse-next"><span class="pulse-label">Next on your calendar</span>${upcoming.map((event) => `<div><strong>${event.artist_name}</strong><small>${shortDate(event.event_datetime, { month: "short", day: "numeric" })} · ${event.city}</small></div>`).join("")}</div>` : "<span>Refresh your world when you want Encore to check again.</span>"}</div>`;
       pulseCount.textContent = `${pulseItems.length} updates`;
       pulseMeta.textContent = latestSync ? `Last meaningful check: ${formatDate(latestSync.finished_at)}` : "No refresh has been completed yet.";
       lastRefreshLabel.textContent = latestSync ? `Last refreshed ${formatDate(latestSync.finished_at)}` : "Not refreshed yet";
