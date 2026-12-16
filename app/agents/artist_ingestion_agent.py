@@ -75,6 +75,7 @@ class ArtistIngestionAgent:
         *,
         name: str,
         spotify_id: str | None,
+        tier: ArtistTier,
         travel_scope: TravelScope,
         exclude_festivals: bool,
         official_site_url: str | None,
@@ -82,7 +83,7 @@ class ArtistIngestionAgent:
     ):
         artist = self.artist_repository.upsert_artist(
             name=name,
-            tier=ArtistTier.TIER1,
+            tier=tier,
             source_name=ArtistSource.MANUAL,
             spotify_id=spotify_id,
             travel_scope=travel_scope,

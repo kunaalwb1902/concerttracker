@@ -507,7 +507,7 @@
     @media (max-width: 880px){.topbar{align-items:flex-start;flex-wrap:wrap}.nav-tabs{order:3;width:100%;justify-content:center}.magazine-hero{grid-template-columns:1fr;padding:38px 28px}.hero-art{height:220px}.signal-row{grid-template-columns:repeat(2,1fr)}.signal-row>div:nth-child(2){border-right:0}.event-feed{grid-template-columns:1fr}.artist-rail{grid-template-columns:repeat(2,1fr)}.utility-layout{grid-template-columns:1fr}.section-intro{align-items:flex-start;flex-direction:column}.calendar-view{overflow:auto;min-width:690px}.calendar-view{grid-template-columns:repeat(7,100px)}}
     @media (max-width: 520px){.shell{width:calc(100vw - 24px)}.top-actions{width:100%}.top-actions button{flex:1}.artist-rail{grid-template-columns:1fr 1fr}.artist-art{height:130px}.magazine-hero h1{font-size:54px}.brand small{display:none}}
     .calendar-toolbar{display:flex;align-items:center;justify-content:center;gap:18px;margin:-8px 0 18px;color:var(--ink);font-size:14px}.month-button{width:34px;height:34px;padding:0;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-size:18px}.month-button:disabled{opacity:.35;cursor:not-allowed;transform:none}.pulse-list{display:grid;gap:10px;margin-top:22px}.pulse-item{border:1px solid var(--line);border-radius:15px;padding:14px 16px;background:rgba(255,255,255,.025)}.pulse-item strong{display:block;font-size:14px}.pulse-item p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.45}.pulse-item .pulse-label{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.pulse-empty{color:var(--muted);font-size:14px;line-height:1.5;padding:16px 0}.pulse-meta{margin-top:18px;color:var(--muted);font-size:11px}
-    .artist-list{display:grid;gap:7px;margin-top:22px;max-height:430px;overflow:auto;padding-right:4px}.artist-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:rgba(255,255,255,.025)}.artist-row:hover{border-color:rgba(212,245,106,.35)}.artist-row-art{width:38px;height:38px;border-radius:10px;background-size:cover;background-position:center;background:linear-gradient(135deg,var(--artist-color),#211b26);display:grid;place-items:center;font:17px Georgia,serif;color:#fff}.artist-row-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist-row-meta{display:block;color:var(--muted);font-size:11px;margin-top:2px}.tier-select{width:auto;min-width:94px;padding:7px 9px;border-radius:10px;font-size:12px}.artist-row .small-button{padding:7px 10px;font-size:12px}.artist-row .danger{display:none}.operations-panel .history-item{padding:11px 13px}.operations-panel .history-item .meta{display:none}.operations-panel .history-item details{margin-top:8px;color:var(--muted);font-size:12px}.operations-panel .history-item summary{cursor:pointer;color:var(--coral);font-size:12px}
+    .artist-list{display:grid;gap:7px;margin-top:22px;max-height:430px;overflow:auto;padding-right:4px}.artist-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;align-items:center;gap:11px;border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:rgba(255,255,255,.025)}.artist-row:hover{border-color:rgba(212,245,106,.35)}.artist-row-art{width:38px;height:38px;border-radius:10px;background-size:cover;background-position:center;background:linear-gradient(135deg,var(--artist-color),#211b26);display:grid;place-items:center;font:17px Georgia,serif;color:#fff}.artist-row-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist-row-meta{display:block;color:var(--muted);font-size:11px;margin-top:2px}.tier-select{width:auto;min-width:94px;padding:7px 9px;border-radius:10px;font-size:12px}.artist-row .small-button{padding:7px 10px;font-size:12px}.artist-row .danger{display:none}.tier-label{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.tier-1{border-color:rgba(212,245,106,.45)}.tier-1 .tier-label,.tier-label.tier-1{color:#211a24;background:var(--accent)}.tier-2{border-color:rgba(182,156,255,.45)}.tier-2 .tier-label,.tier-label.tier-2{color:#fff;background:#6e4bc1}.tier-3{border-color:rgba(255,180,119,.45)}.tier-3 .tier-label,.tier-label.tier-3{color:#211a24;background:#ffb477}.event-scope{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--accent);margin-left:5px}.operations-panel .history-item{padding:11px 13px}.operations-panel .history-item .meta{display:none}.operations-panel .history-item details{margin-top:8px;color:var(--muted);font-size:12px}.operations-panel .history-item summary{cursor:pointer;color:var(--coral);font-size:12px}
   </style>
 </head>
 <body>
@@ -533,7 +533,7 @@
 
     <section class="feature-section artist-section"><div class="section-intro"><div><p class="eyebrow">The people behind the nights</p><h2>Artists in your orbit</h2><p>Tap an artist to see their story, upcoming dates, and why they’re on your radar.</p></div><button class="text-button" type="button" onclick="document.getElementById('artist-form').scrollIntoView({behavior:'smooth'})">Add an artist <span>+</span></button></div><div id="artist-spotlight" class="artist-rail"></div></section>
 
-    <section id="artists-section" class="utility-layout"><div class="panel manage-panel"><div class="panel-kicker">Your collection</div><h2>Curate your artists</h2><p>Keep the list light: name, tier, and a quick profile.</p><form id="artist-form"><div class="field-group"><label>Artist name<input id="artist-name" name="name" required autocomplete="off" placeholder="Search an artist"></label><input id="artist-spotify-id" name="spotify_id" type="hidden"><input id="artist-image-url" name="image_url" type="hidden"><div id="artist-suggestions" class="suggestions"></div></div><label>Official site URL<input id="artist-site" name="official_site_url" placeholder="Optional"></label><label>Travel scope<select id="travel-scope" name="travel_scope"><option value="us_wide">US-wide</option><option value="bay_area">Bay Area</option><option value="california_only">California only</option></select></label><label class="checkbox"><input id="exclude-festivals" type="checkbox" name="exclude_festivals"> Exclude festivals</label><button class="primary" type="submit">Add to Tier 1</button></form><div id="artists-list" class="artist-list"></div><div id="artist-debug-panel" class="debug-panel"></div></div><div class="panel pulse-panel"><div class="panel-kicker">Your concert pulse</div><h2>What changed</h2><p>New artists, shows, and moments worth paying attention to.</p><div id="pulse-list" class="pulse-list"></div><div id="pulse-meta" class="pulse-meta"></div></div></section>
+    <section id="artists-section" class="utility-layout"><div class="panel manage-panel"><div class="panel-kicker">Your collection</div><h2>Curate your artists</h2><p>Keep the list light: name, tier, and a quick profile.</p><form id="artist-form"><div class="field-group"><label>Artist name<input id="artist-name" name="name" required autocomplete="off" placeholder="Search an artist"></label><input id="artist-spotify-id" name="spotify_id" type="hidden"><input id="artist-image-url" name="image_url" type="hidden"><div id="artist-suggestions" class="suggestions"></div></div><label>Tier<select id="artist-tier" name="tier"><option value="tier_1">Tier 1 · Favorite</option><option value="tier_2">Tier 2 · Top artists</option><option value="tier_3">Tier 3 · Recently played</option></select></label><label>Official site URL<input id="artist-site" name="official_site_url" placeholder="Optional"></label><label>Travel scope<select id="travel-scope" name="travel_scope"><option value="us_wide">US-wide</option><option value="bay_area">Bay Area</option><option value="california_only">California only</option></select></label><label class="checkbox"><input id="exclude-festivals" type="checkbox" name="exclude_festivals"> Exclude festivals</label><button class="primary" type="submit">Add artist</button></form><div id="artists-list" class="artist-list"></div><div id="artist-debug-panel" class="debug-panel"></div></div><div class="panel pulse-panel"><div class="panel-kicker">Your concert pulse</div><h2>What changed</h2><p>New artists, shows, and moments worth paying attention to.</p><div id="pulse-list" class="pulse-list"></div><div id="pulse-meta" class="pulse-meta"></div></div></section>
 
     <section class="legacy-tools" hidden><form id="price-extract-form"><textarea id="price-html"></textarea></form><div id="price-extract-result"></div><div id="seatgeek-status"></div></section>
   </main>
@@ -608,14 +608,24 @@
         const color = artistColor(artist.name);
         const artwork = artist.image_url ? `background-image:url('${artist.image_url}')` : `--artist-color:${color}`;
         return `<article class="artist-card" onclick="showArtistProfile(${artist.id})"><div class="artist-art" style="${artwork}">${artist.image_url ? "" : `<span class="artist-initials">${initials(artist.name)}</span>`}</div><div class="artist-card-copy"><h3>${artist.name}</h3><div class="meta">${nextEvent ? `Next up · ${shortDate(nextEvent.event_datetime)}` : "Watching for new dates"}</div><span class="badge ${artist.tier === "tier_1" ? "badge-favorite" : "badge-strong"}">${artist.tier === "tier_1" ? "Your favorite" : "On your radar"}</span></div></article>`;
-      }).join("") : `<div class="empty">Connect Spotify or add an artist to start your magazine.</div>`;
+     }).join("") : `<div class="empty">Connect Spotify or add an artist to start your magazine.</div>`;
+      spotlight.querySelectorAll(".artist-card").forEach((card, index) => {
+        const artist = artists.slice(0, 8)[index];
+        card.classList.add(artist.tier.replace("tier_", "tier-"));
+        card.querySelector("h3").insertAdjacentHTML("beforeend", `<span class="tier-label ${artist.tier.replace("tier_", "tier-")}">${artist.tier.replace("tier_", "Tier ")}</span>`);
+      });
 
-      artistsList.innerHTML = artists.length ? artists.map((artist) => {
+     artistsList.innerHTML = artists.length ? artists.map((artist) => {
         const color = artistColor(artist.name);
         const artwork = artist.image_url ? `background-image:url('${artist.image_url}')` : `--artist-color:${color}`;
         return `<article class="artist-row"><div class="artist-row-art" style="${artwork}">${artist.image_url ? "" : initials(artist.name)}</div><div><span class="artist-row-name">${artist.name}</span><span class="artist-row-meta">${artist.is_active ? "Watching" : "Paused"}</span></div><select class="tier-select" id="tier-${artist.id}" aria-label="Tier for ${artist.name}"><option value="tier_1" ${artist.tier === "tier_1" ? "selected" : ""}>Tier 1</option><option value="tier_2" ${artist.tier === "tier_2" ? "selected" : ""}>Tier 2</option><option value="tier_3" ${artist.tier === "tier_3" ? "selected" : ""}>Tier 3</option></select><div class="card-actions"><button class="secondary small-button" type="button" onclick="saveArtist(${artist.id})">Save</button><button class="secondary small-button" type="button" onclick="showArtistProfile(${artist.id})">Profile</button></div></article>`;
-      }).join("") : `<div class="empty">No artists yet.</div>`;
-    }
+     }).join("") : `<div class="empty">No artists yet.</div>`;
+      artistsList.querySelectorAll(".artist-row").forEach((row, index) => {
+        const artist = artists[index];
+        row.classList.add(artist.tier.replace("tier_", "tier-"));
+        row.querySelector(".artist-row-name").insertAdjacentHTML("beforeend", `<span class="tier-label ${artist.tier.replace("tier_", "tier-")}">${artist.tier.replace("tier_", "Tier ")}</span>`);
+      });
+   }
 
     function renderEvents(events) {
       const today = new Date();
@@ -646,8 +656,15 @@
         const dayEvents = events.filter((event) => { const date = new Date(event.event_datetime); return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day; });
         body += `<div class="calendar-day"><div class="calendar-number">${day}</div>${dayEvents.map((event) => `<div class="calendar-event" onclick="showArtistProfileByName('${event.artist_name.replace(/'/g, "\\'")}')">${event.artist_name}<small>${event.venue}</small></div>`).join("")}</div>`;
       }
-      calendar.innerHTML = cells + body;
-    }
+     calendar.innerHTML = cells + body;
+      calendar.querySelectorAll(".calendar-event").forEach((eventElement) => {
+        const artistName = eventElement.firstChild.textContent;
+        const event = events.find((item) => item.artist_name === artistName);
+        if (event) {
+          eventElement.insertAdjacentHTML("afterbegin", `<span class="event-scope">${event.travel_scope === "bay_area" ? "BA" : event.travel_scope === "california_only" ? "CA" : "US"}</span>`);
+        }
+      });
+   }
 
     function showArtistProfile(artistId) {
       const artist = currentArtists.find((item) => item.id === artistId);
@@ -678,7 +695,10 @@
         fetchJson("/api/v1/prices/seatgeek/status"),
         fetchJson("/api/v1/artists"),
         fetchJson("/api/v1/events"),
-        fetchJson("/api/v1/pulse"),
+        fetchJson("/api/v1/pulse").catch((error) => {
+          if (error.message.includes("Not Found")) return [];
+          throw error;
+        }),
         fetchJson("/api/v1/sync/history")
       ]);
 
@@ -795,6 +815,7 @@
         name: artistName,
         spotify_id: spotifyId,
         image_url: document.getElementById("artist-image-url").value || null,
+        tier: document.getElementById("artist-tier").value,
         official_site_url: document.getElementById("artist-site").value || null,
         travel_scope: document.getElementById("travel-scope").value,
         exclude_festivals: document.getElementById("exclude-festivals").checked
@@ -804,7 +825,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      showFlash(`Added ${payload.name} to your Tier 1 watchlist.`);
+      showFlash(`Added ${payload.name} to ${payload.tier.replace("tier_", "Tier ")} watchlist.`);
       event.target.reset();
       artistSpotifyIdInput.value = "";
       document.getElementById("travel-scope").value = "us_wide";

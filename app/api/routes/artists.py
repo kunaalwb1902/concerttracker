@@ -33,6 +33,7 @@ def add_manual_artist(payload: ManualArtistCreate, db: Session = Depends(get_db)
     artist = ArtistIngestionAgent(db, get_settings()).add_manual_artist(
         name=payload.name,
         spotify_id=payload.spotify_id,
+        tier=payload.tier,
         travel_scope=payload.travel_scope,
         exclude_festivals=payload.exclude_festivals,
         official_site_url=str(payload.official_site_url) if payload.official_site_url else None,

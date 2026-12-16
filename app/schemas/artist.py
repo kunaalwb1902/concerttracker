@@ -13,6 +13,7 @@ class ManualArtistCreate(BaseModel):
     spotify_id: Optional[str] = None
     official_site_url: Optional[HttpUrl] = None
     image_url: Optional[HttpUrl] = None
+    tier: ArtistTier = ArtistTier.TIER1
     travel_scope: TravelScope = TravelScope.US_WIDE
     exclude_festivals: bool = False
 
