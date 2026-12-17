@@ -175,7 +175,7 @@ class ArtistIngestionAgent:
                         "name": artist.name,
                         "spotify_id": artist.spotify_id,
                         "source": "tracked",
-                        "image_url": None,
+                        "image_url": artist.image_url,
                         "subtitle": "Already tracked",
                     }
                 )
