@@ -561,7 +561,8 @@
     let suggestionTimer = null;
     let currentArtists = [];
     let currentEvents = [];
-    let calendarCursor = null;
+   let calendarCursor = null;
+    let planningOnly = false;
 
     function showFlash(message) {
       flash.textContent = message;
@@ -631,13 +632,18 @@
 
     function renderEvents(events) {
       const today = new Date();
-      today.setHours(0, 0, 0, 0);
+     today.setHours(0, 0, 0, 0);
+      events = planningOnly ? events.filter((event) => event.is_favorite) : events;
       const visibleEvents = events.filter((event) => !event.is_hidden && new Date(event.event_datetime) >= today).sort((a, b) => new Date(a.event_datetime) - new Date(b.event_datetime));
       if (!calendarCursor && visibleEvents.length) {
         const firstUpcoming = new Date(visibleEvents[0].event_datetime);
         calendarCursor = new Date(firstUpcoming.getFullYear(), firstUpcoming.getMonth(), 1);
       }
       eventsList.innerHTML = visibleEvents.length ? visibleEvents.map((event) => `<article class="event-card"><div class="event-card-top"><div class="event-date">${shortDate(event.event_datetime, { weekday: "short", month: "long", day: "numeric" })}</div><h3>${event.artist_name}</h3><div class="event-subtitle">${event.title}</div><div class="event-badges">${event.is_favorite ? `<span class="badge badge-favorite">Saved</span>` : ""}${event.presale_datetime ? `<span class="badge badge-strong">Presale ${shortDate(event.presale_datetime)}</span>` : ""}</div></div><div class="event-card-body"><div class="event-card-meta"><span>◉ ${event.venue}</span><span>⌖ ${event.city}${event.region ? `, ${event.region}` : ""}</span></div><div class="event-card-footer">${event.ticket_url ? `<a class="small-link" href="${event.ticket_url}" target="_blank" rel="noreferrer">Official tickets ↗</a>` : `<span class="meta">Ticket link coming soon</span>`}<button class="secondary small-button" type="button" onclick="toggleFavoriteEvent(${event.id}, ${event.is_favorite ? "false" : "true"})">${event.is_favorite ? "Unsave" : "Save date"}</button></div></div></article>`).join("") : `<div class="empty">No upcoming shows yet. Run a refresh or add an artist to your orbit.</div>`;
+      eventsList.querySelectorAll(".event-card").forEach((card, index) => {
+        const event = visibleEvents[index];
+        card.querySelector(".event-card-footer").insertAdjacentHTML("beforeend", `<button class="secondary small-button" type="button" onclick="remindEvent(${event.id})">Remind me</button>`);
+      });
       renderCalendar(visibleEvents);
     }
 
@@ -768,17 +774,27 @@
       button.addEventListener("click", () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: "smooth" }));
     });
 
-    document.getElementById("calendar-view-button").addEventListener("click", () => {
-      document.getElementById("calendar-view").style.display = "grid";
+   document.getElementById("calendar-view-button").addEventListener("click", () => {
+    document.querySelector(".view-switcher").insertAdjacentHTML("beforeend", `<button id="plans-view-button" class="view-button" type="button">My plans</button>`);
+    document.getElementById("plans-view-button").addEventListener("click", () => {
+      planningOnly = true;
+      document.querySelectorAll(".view-button").forEach((button) => button.classList.remove("active"));
+      document.getElementById("plans-view-button").classList.add("active");
+      renderEvents(currentEvents);
+    });
+
+     document.getElementById("calendar-view").style.display = "grid";
       eventsList.classList.remove("list-mode");
-      document.getElementById("calendar-view-button").classList.add("active");
+     document.getElementById("calendar-view-button").classList.add("active");
+      planningOnly = false;
       document.getElementById("list-view-button").classList.remove("active");
     });
 
     document.getElementById("list-view-button").addEventListener("click", () => {
       document.getElementById("calendar-view").style.display = "none";
       eventsList.classList.add("list-mode");
-      document.getElementById("list-view-button").classList.add("active");
+     document.getElementById("list-view-button").classList.add("active");
+      planningOnly = false;
       document.getElementById("calendar-view-button").classList.remove("active");
     });
 
@@ -1014,8 +1030,8 @@
       await refreshStatus();
     }
 
-    async function deleteEvent(eventId, artistName) {
-      clearFlash();
+  async function deleteEvent(eventId, artistName) {
+    clearFlash();
       if (!window.confirm(`Hide this ${artistName} concert from your list?`)) {
         return;
       }
@@ -1023,7 +1039,13 @@
         method: "DELETE"
       });
       showFlash("Event removed from your list.");
-      await refreshStatus();
+     await refreshStatus();
+   }
+
+    async function remindEvent(eventId) {
+      clearFlash();
+      const result = await fetchJson(`/api/v1/events/${eventId}/reminders`, { method: "POST" });
+      showFlash(result.scheduled ? `${result.scheduled} reminder(s) scheduled.` : "Reminders are already scheduled.");
     }
 
     if (new URLSearchParams(window.location.search).get("spotify") === "connected") {

@@ -1,7 +1,11 @@
+from __future__ import annotations
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.agents.notification_agent import NotificationAgent
+from app.core.config import get_settings
 from app.models.event import Event
 from app.repositories.event_repository import EventRepository
 from app.schemas.event import EventResponse
@@ -87,6 +91,15 @@ def _serialize_event(
         is_favorite=event.is_favorite,
     )
 
+
+@router.post("/{event_id}/reminders")
+def schedule_event_reminders(event_id: int, db: Session = Depends(get_db)) -> dict[str, object]:
+    event = EventRepository(db).get_by_id(event_id)
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found.")
+    scheduled = NotificationAgent(db, get_settings()).schedule_event_notifications(event)
+    db.commit()
+    return {"status": "scheduled", "scheduled": scheduled}
 
 @router.delete("/{event_id}")
 def hide_event(event_id: int, db: Session = Depends(get_db)) -> dict[str, str]:
